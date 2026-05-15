@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bengaluru District Police</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0a1628;color:#fff;min-height:100vh}
+.hidden{display:none!important}
+nav{background:#0d1f3c;border-bottom:2px solid #c9a227;padding:0 1.2rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100;gap:6px}
+.nav-brand{font-size:.95rem;font-weight:700;color:#c9a227;white-space:nowrap}
+.nav-links{display:flex;gap:3px;flex-wrap:wrap}
+.nav-links button{background:transparent;border:1px solid transparent;color:#aac;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:.78rem;transition:all .2s;white-space:nowrap}
+.nav-links button:hover,.nav-links button.active{background:#c9a227;color:#0a1628;border-color:#c9a227;font-weight:700}
+.nav-right{display:flex;align-items:center;gap:6px}
+#user-info{font-size:.78rem;color:#c9a227;white-space:nowrap}
+#logout-btn{background:#c0392b;border:none;color:#fff;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:.78rem}
+/* AUTH */
+#auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.auth-box{background:#0d1f3c;border:1px solid #c9a227;border-radius:10px;padding:2rem 1.8rem;width:410px;max-width:95vw;text-align:center}
+.auth-logo{font-size:2.8rem;margin-bottom:.4rem}
+.auth-box h1{color:#c9a227;font-size:1.2rem;margin-bottom:.3rem}
+.auth-box>p{color:#aac;font-size:.82rem;margin-bottom:1.2rem}
+.tabs{display:flex;border-radius:6px;overflow:hidden;margin-bottom:1.2rem;border:1px solid #c9a227}
+.tabs button{flex:1;padding:9px;background:transparent;border:none;color:#aac;cursor:pointer;font-size:.88rem;transition:all .2s}
+.tabs button.active{background:#c9a227;color:#0a1628;font-weight:700}
+.form-group{margin-bottom:.9rem;text-align:left}
+.form-group label{display:block;font-size:.77rem;color:#aac;margin-bottom:3px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 11px;background:#0a1628;border:1px solid #334;border-radius:6px;color:#fff;font-size:.86rem;outline:none;transition:border .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#c9a227}
+.form-group select option{background:#0a1628;color:#fff}
+.form-group textarea{resize:vertical;min-height:64px}
+.btn-primary{width:100%;padding:10px;background:#c9a227;border:none;border-radius:6px;color:#0a1628;font-weight:700;font-size:.9rem;cursor:pointer}
+.btn-primary:hover{opacity:.85}
+.btn-sm{padding:4px 12px;border-radius:5px;border:none;cursor:pointer;font-size:.76rem;font-weight:700;white-space:nowrap}
+.btn-edit{background:#c9a22722;color:#c9a227;border:1px solid #c9a22766}.btn-edit:hover{background:#c9a227;color:#0a1628}
+.btn-delete{background:#c0392b22;color:#e74c3c;border:1px solid #c0392b66}.btn-delete:hover{background:#c0392b;color:#fff}
+.btn-save{background:#27ae6022;color:#27ae60;border:1px solid #27ae6066}.btn-save:hover{background:#27ae60;color:#fff}
+.btn-cancel{background:#33344422;color:#aac;border:1px solid #334}.btn-cancel:hover{background:#334;color:#fff}
+.btn-add{background:#c9a227;color:#0a1628;border:none;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:700}.btn-add:hover{opacity:.85}
+.btn-view{background:#3498db22;color:#3498db;border:1px solid #3498db55}.btn-view:hover{background:#3498db;color:#fff}
+.msg{font-size:.8rem;padding:7px;border-radius:4px;margin-bottom:.9rem;text-align:left}
+.msg.error{background:#c0392b22;border:1px solid #c0392b;color:#e74c3c}
+.msg.success{background:#27ae6022;border:1px solid #27ae60;color:#2ecc71}
+.hint{font-size:.73rem;color:#778;margin-top:.7rem}
+/* PAGES */
+.page{padding:1.1rem 1.3rem}
+.page-header{margin-bottom:1rem;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+.page-header h2{font-size:1.3rem;color:#c9a227;font-weight:700}
+.page-header p{color:#aac;font-size:.82rem;margin-top:3px}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin-bottom:1.3rem}
+.stat-card{background:#0d1f3c;border:1px solid #1e3a5f;border-radius:9px;padding:.9rem;text-align:center}
+.stat-card .num{font-size:1.7rem;font-weight:700}
+.stat-card .lbl{font-size:.7rem;color:#aac;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+.stat-card.total .num{color:#c9a227}.stat-card.solved .num{color:#27ae60}
+.stat-card.pending .num{color:#e67e22}.stat-card.offices .num{color:#3498db}
+/* OFFICE CARDS */
+.offices-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
+.office-card{background:#0d1f3c;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
+.office-card:hover{transform:translateY(-3px);border-color:#c9a227}
+.ocard-header{background:#0f2645;padding:.8rem 1rem;border-bottom:1px solid #1e3a5f;display:flex;align-items:center;gap:9px}
+.office-icon{width:38px;height:38px;background:#c9a22722;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.ocard-header h3{font-size:.88rem;color:#c9a227;font-weight:700}
+.ocard-header p{font-size:.73rem;color:#aac;margin-top:2px}
+.ocard-body{padding:.8rem 1rem}
+.mini-stats{display:flex;gap:5px;margin-bottom:.6rem}
+.mini-stat{flex:1;background:#0a1628;border-radius:5px;padding:6px;text-align:center}
+.mini-stat .n{font-size:.95rem;font-weight:700}.mini-stat .l{font-size:.62rem;color:#aac;margin-top:2px}
+.mini-stat.t .n{color:#c9a227}.mini-stat.s .n{color:#27ae60}.mini-stat.p .n{color:#e67e22}
+.office-meta{font-size:.73rem;color:#aac;display:flex;flex-direction:column;gap:3px}
+.view-btn{width:100%;margin-top:.6rem;padding:6px;background:transparent;border:1px solid #c9a227;border-radius:5px;color:#c9a227;cursor:pointer;font-size:.78rem;font-weight:700;transition:all .2s}
+.view-btn:hover{background:#c9a227;color:#0a1628}
+/* OFFICER CARDS */
+.officers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.9rem;margin-top:1rem}
+.officer-card{background:#0d1f3c;border:1px solid #1e3a5f;border-radius:10px;padding:1rem;position:relative}
+.officer-card:hover{border-color:#c9a22766}
+.officer-avatar{width:52px;height:52px;border-radius:50%;background:#c9a22722;border:2px solid #c9a227;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:.7rem}
+.officer-name{font-size:.95rem;font-weight:700;color:#fff;margin-bottom:2px}
+.officer-rank{font-size:.75rem;color:#c9a227;margin-bottom:.6rem}
+.officer-detail-row{display:flex;align-items:flex-start;gap:7px;margin-bottom:.35rem;font-size:.75rem;color:#ccc}
+.officer-detail-row .lbl{color:#778;min-width:72px;flex-shrink:0;font-size:.7rem;text-transform:uppercase;letter-spacing:.3px;padding-top:1px}
+.officer-actions{display:flex;gap:5px;margin-top:.8rem}
+.badge-pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.68rem;font-weight:700;background:#27ae6022;color:#27ae60;border:1px solid #27ae6055}
+.badge-pill.inactive{background:#e67e2222;color:#e67e22;border-color:#e67e2255}
+/* DETAIL */
+.back-btn{background:transparent;border:1px solid #aac;color:#aac;padding:5px 13px;border-radius:5px;cursor:pointer;font-size:.78rem;margin-bottom:.9rem;display:inline-flex;align-items:center;gap:5px;transition:all .2s}
+.back-btn:hover{border-color:#c9a227;color:#c9a227}
+.detail-header{background:#0d1f3c;border:1px solid #1e3a5f;border-radius:10px;padding:1rem 1.2rem;margin-bottom:.9rem;display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.detail-info h2{color:#c9a227;font-size:1.15rem;font-weight:700}
+.detail-info p{color:#aac;font-size:.8rem;margin-top:3px}
+.detail-meta{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.detail-meta span{font-size:.76rem;background:#0a1628;border:1px solid #1e3a5f;padding:3px 8px;border-radius:4px;color:#ccc}
+.detail-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:.9rem}
+.d-stat{background:#0d1f3c;border:1px solid #1e3a5f;border-radius:7px;padding:.7rem;text-align:center}
+.d-stat .n{font-size:1.5rem;font-weight:700}.d-stat .l{font-size:.7rem;color:#aac;margin-top:2px}
+.d-stat.t .n{color:#c9a227}.d-stat.s .n{color:#27ae60}.d-stat.p .n{color:#e67e22}.d-stat.r .n{color:#3498db}
+/* STATUS TABLES */
+.status-section{margin-bottom:1rem}
+.status-section-header{display:flex;align-items:center;gap:9px;padding:.65rem .9rem;border-radius:7px 7px 0 0;border:1px solid #1e3a5f;border-bottom:none;cursor:pointer;user-select:none}
+.status-section-header h4{font-size:.88rem;font-weight:700;flex:1}
+.count-badge{font-size:.72rem;padding:2px 9px;border-radius:10px;font-weight:700}
+.status-solved .status-section-header{background:#27ae6015;border-color:#27ae6044}
+.status-solved h4{color:#27ae60}.status-solved .count-badge{background:#27ae6022;color:#27ae60;border:1px solid #27ae6055}
+.status-pending .status-section-header{background:#e67e2215;border-color:#e67e2244}
+.status-pending h4{color:#e67e22}.status-pending .count-badge{background:#e67e2222;color:#e67e22;border:1px solid #e67e2255}
+.status-investigation .status-section-header{background:#3498db15;border-color:#3498db44}
+.status-investigation h4{color:#3498db}.status-investigation .count-badge{background:#3498db22;color:#3498db;border:1px solid #3498db55}
+.status-closed .status-section-header{background:#95a5a615;border-color:#95a5a644}
+.status-closed h4{color:#95a5a6}.status-closed .count-badge{background:#95a5a622;color:#95a5a6;border:1px solid #95a5a655}
+.status-table-wrap{border:1px solid #1e3a5f;border-top:none;border-radius:0 0 7px 7px;overflow:hidden}
+.cases-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.cases-table th{background:#0a1628;color:#aac;padding:8px 11px;text-align:left;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px}
+.cases-table td{padding:8px 11px;border-bottom:1px solid #1e3a5f;color:#ccc;vertical-align:middle}
+.cases-table tr:last-child td{border-bottom:none}
+.cases-table tr:hover td{background:#0a162888}
+.case-id-link{color:#c9a227;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.case-id-link:hover{color:#e5bc46}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.68rem;font-weight:700}
+.badge.solved{background:#27ae6022;color:#27ae60;border:1px solid #27ae6055}
+.badge.pending{background:#e67e2222;color:#e67e22;border:1px solid #e67e2255}
+.badge.investigation{background:#3498db22;color:#3498db;border:1px solid #3498db55}
+.badge.closed{background:#95a5a622;color:#95a5a6;border:1px solid #95a5a655}
+.search-row{display:flex;gap:.6rem;margin-bottom:.9rem;flex-wrap:wrap}
+.search-row input{flex:1;min-width:160px;padding:7px 11px;background:#0d1f3c;border:1px solid #1e3a5f;border-radius:5px;color:#fff;font-size:.83rem;outline:none}
+.search-row input:focus{border-color:#c9a227}
+/* SECTION TABS */
+.section-tabs{display:flex;gap:5px;margin-bottom:1rem;border-bottom:1px solid #1e3a5f;padding-bottom:.6rem;flex-wrap:wrap}
+.section-tab{padding:6px 14px;border-radius:5px 5px 0 0;border:1px solid #1e3a5f;border-bottom:none;background:#0a1628;color:#aac;cursor:pointer;font-size:.8rem;transition:all .2s}
+.section-tab.active{background:#c9a227;color:#0a1628;font-weight:700;border-color:#c9a227}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:.8rem}
+.modal{background:#0d1f3c;border:1px solid #c9a227;border-radius:11px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto}
+.modal-header{padding:.9rem 1.2rem;border-bottom:1px solid #1e3a5f;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#0d1f3c;z-index:1}
+.modal-header h3{color:#c9a227;font-size:.95rem;font-weight:700}
+.modal-close{background:transparent;border:none;color:#aac;font-size:1.3rem;cursor:pointer;line-height:1}.modal-close:hover{color:#fff}
+.modal-body{padding:1.1rem}
+.modal-footer{padding:.8rem 1.2rem;border-top:1px solid #1e3a5f;display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap}
+/* CASE INFO */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1rem;margin-bottom:.8rem}
+.info-item label{display:block;font-size:.69rem;color:#778;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.info-item span{font-size:.87rem;color:#eee}
+.info-item.full{grid-column:1/-1}
+/* OFFICER INFO MODAL */
+.officer-modal-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid #1e3a5f}
+.officer-modal-avatar{width:60px;height:60px;border-radius:50%;background:#c9a22722;border:2px solid #c9a227;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0}
+/* ADMIN */
+.admin-tabs{display:flex;gap:5px;margin-bottom:1rem;border-bottom:1px solid #1e3a5f;padding-bottom:.6rem;flex-wrap:wrap}
+.admin-tab{padding:6px 14px;border-radius:5px 5px 0 0;border:1px solid #1e3a5f;border-bottom:none;background:#0a1628;color:#aac;cursor:pointer;font-size:.8rem;transition:all .2s}
+.admin-tab.active{background:#c9a227;color:#0a1628;font-weight:700;border-color:#c9a227}
+.admin-section{background:#0d1f3c;border:1px solid #1e3a5f;border-radius:9px;padding:1rem}
+.admin-section h3{color:#c9a227;font-size:.9rem;margin-bottom:.9rem;font-weight:700}
+.users-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.users-table th{background:#0a1628;color:#aac;padding:7px 11px;text-align:left;font-size:.72rem;text-transform:uppercase}
+.users-table td{padding:7px 11px;border-bottom:1px solid #1e3a5f;color:#ccc}
+.users-table tr:last-child td{border-bottom:none}
+.collapse-arrow{font-size:.82rem;color:#aac;transition:transform .2s;display:inline-block}
+.collapsed .collapse-arrow{transform:rotate(-90deg)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+</style>
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">🚔</div>
+    <h1>Bengaluru District Police</h1>
+    <p>Authorized Personnel Only</p>
+    <div id="auth-msg" class="msg hidden"></div>
+    <div class="tabs">
+      <button id="tab-login" class="active" onclick="switchTab('login')">Login</button>
+      <button id="tab-register" onclick="switchTab('register')">Register</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>Username</label><input id="l-user" type="text" placeholder="Enter username"/></div>
+      <div class="form-group"><label>Password</label><input id="l-pass" type="password" placeholder="Enter password"/></div>
+      <button class="btn-primary" onclick="doLogin()">Login to Portal</button>
+      <p class="hint">Default: <strong style="color:#c9a227">admin</strong> / <strong style="color:#c9a227">admin123</strong></p>
+    </div>
+    <div id="register-form" class="hidden">
+      <div class="form-group"><label>Full Name</label><input id="r-name" type="text" placeholder="Officer full name"/></div>
+      <div class="form-group"><label>Badge ID</label><input id="r-badge" type="text" placeholder="e.g. BLR-1042"/></div>
+      <div class="form-group"><label>Username</label><input id="r-user" type="text" placeholder="Choose a username"/></div>
+      <div class="form-group"><label>Password</label><input id="r-pass" type="password" placeholder="Choose a password"/></div>
+      <div class="form-group"><label>Rank</label>
+        <select id="r-rank"><option>Constable</option><option>Head Constable</option><option>ASI</option><option>SI</option><option>Inspector</option><option>Deputy Superintendent</option><option>Superintendent</option><option>ACP</option><option>DCP</option></select>
+      </div>
+      <div class="form-group"><label>Assigned Station</label>
+        <select id="r-station">
+          <option>Cubbon Park Police Station</option><option>Indiranagar Police Station</option>
+          <option>Whitefield Police Station</option><option>Jayanagar Police Station</option>
+          <option>Yelahanka Police Station</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="hidden">
+  <nav>
+    <div class="nav-brand">🚔 Bengaluru District Police</div>
+    <div class="nav-links">
+      <button id="nav-dashboard" class="active" onclick="showPage('dashboard','nav-dashboard')">Dashboard</button>
+      <button id="nav-offices" onclick="showPage('offices','nav-offices')">Offices</button>
+      <button id="nav-officers" onclick="showPage('officers-page','nav-officers')">Officers</button>
+      <button id="nav-allcases" onclick="showPage('all-cases','nav-allcases')">All Cases</button>
+      <button id="nav-admin" onclick="showPage('admin','nav-admin')" style="color:#e74c3c">⚙ Admin</button>
+    </div>
+    <div class="nav-right">
+      <span id="user-info"></span>
+      <button id="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="page">
+    <div class="page-header"><div><h2>📊 District Overview — Bengaluru</h2><p id="dash-greeting"></p></div></div>
+    <div class="stats-grid">
+      <div class="stat-card total" style="cursor:pointer" onclick="openStatModal('total')"><div class="num" id="st-total">0</div><div class="lbl">Total Cases</div><div style="font-size:.65rem;color:#c9a22788;margin-top:4px">click to view</div></div>
+      <div class="stat-card solved" style="cursor:pointer" onclick="openStatModal('solved')"><div class="num" id="st-solved">0</div><div class="lbl">Solved Cases</div><div style="font-size:.65rem;color:#27ae6088;margin-top:4px">click to view</div></div>
+      <div class="stat-card pending" style="cursor:pointer" onclick="openStatModal('pending')"><div class="num" id="st-pending">0</div><div class="lbl">Pending Cases</div><div style="font-size:.65rem;color:#e67e2288;margin-top:4px">click to view</div></div>
+      <div class="stat-card offices" style="cursor:pointer" onclick="openStatModal('offices')"><div class="num">5</div><div class="lbl">Police Offices</div><div style="font-size:.65rem;color:#3498db88;margin-top:4px">click to view</div></div>
+      <div class="stat-card" style="cursor:pointer" onclick="openStatModal('officers')"><div class="num" id="st-officers" style="color:#9b59b6">0</div><div class="lbl">Total Officers</div><div style="font-size:.65rem;color:#9b59b688;margin-top:4px">click to view</div></div>
+    </div>
+
+    <h3 style="color:#c9a227;margin-bottom:.7rem;font-size:.9rem">All Stations — Quick View</h3>
+    <div class="offices-grid" id="dash-offices"></div>
+  </div>
+
+  <!-- OFFICES -->
+  <div id="offices" class="page hidden">
+    <div class="page-header"><div><h2>🏛️ Police Offices</h2><p>Click any station to view cases and officer details</p></div></div>
+    <div class="search-row"><input id="office-search" type="text" placeholder="Search by station name or area..." oninput="renderOffices()"/></div>
+    <div class="offices-grid" id="offices-grid"></div>
+  </div>
+
+  <!-- OFFICERS PAGE -->
+  <div id="officers-page" class="page hidden">
+    <div class="page-header">
+      <div><h2>👮 Police Officers — All Stations</h2><p>Full officer profiles across Bengaluru District</p></div>
+      <button class="btn-add" onclick="openAddOfficerModal()">+ Add Officer</button>
+    </div>
+    <div class="search-row">
+      <input id="officer-search" type="text" placeholder="Search by name, badge, rank or station..." oninput="renderOfficers()"/>
+      <select id="officer-station-filter" style="padding:7px 11px;background:#0d1f3c;border:1px solid #1e3a5f;border-radius:5px;color:#fff;font-size:.83rem;outline:none" onchange="renderOfficers()">
+        <option value="">All Stations</option>
+        <option>Cubbon Park Police Station</option>
+        <option>Indiranagar Police Station</option>
+        <option>Whitefield Police Station</option>
+        <option>Jayanagar Police Station</option>
+        <option>Yelahanka Police Station</option>
+      </select>
+    </div>
+    <div class="officers-grid" id="officers-grid"></div>
+  </div>
+
+  <!-- ALL CASES -->
+  <div id="all-cases" class="page hidden">
+    <div class="page-header"><div><h2>📋 All Cases — District Wide</h2><p>Separated by case status</p></div></div>
+    <div class="search-row"><input id="case-search" type="text" placeholder="Search by case ID, type, officer or station..." oninput="renderAllCases()"/></div>
+    <div id="all-cases-body"></div>
+  </div>
+
+  <!-- DETAIL PAGE -->
+  <div id="detail-page" class="page hidden">
+    <button class="back-btn" id="detail-back-btn" onclick="goBack()">← Back</button>
+    <div id="detail-content"></div>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div id="admin" class="page hidden">
+    <div class="page-header">
+      <div><h2>⚙️ Admin Portal</h2><p>Manage cases, officers and users</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-add" onclick="openAddCaseModal()">+ Add Case</button>
+        <button class="btn-add" style="background:#9b59b6" onclick="openAddOfficerModal()">+ Add Officer</button>
+      </div>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" id="atab-cases" onclick="switchAdminTab('cases')">Case Records</button>
+      <button class="admin-tab" id="atab-officers" onclick="switchAdminTab('officers')">Officer Records</button>
+      <button class="admin-tab" id="atab-users" onclick="switchAdminTab('users')">Registered Users</button>
+    </div>
+    <div id="admin-cases-section">
+      <div class="search-row"><input id="admin-case-search" type="text" placeholder="Search cases..." oninput="renderAdminCases()"/></div>
+      <div id="admin-cases-body"></div>
+    </div>
+    <div id="admin-officers-section" class="hidden">
+      <div class="search-row"><input id="admin-officer-search" type="text" placeholder="Search officers..." oninput="renderAdminOfficers()"/></div>
+      <div class="admin-section">
+        <table class="users-table" style="font-size:.78rem">
+          <thead><tr><th>Name</th><th>Badge</th><th>Rank</th><th>Station</th><th>Phone</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="admin-officers-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="admin-users-section" class="hidden">
+      <div class="admin-section">
+        <h3>👮 Registered Portal Users</h3>
+        <table class="users-table">
+          <thead><tr><th>Name</th><th>Badge</th><th>Username</th><th>Rank</th><th>Station</th></tr></thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CASE INFO MODAL -->
+<div id="case-info-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3 id="ci-title">Case Details</h3><button class="modal-close" onclick="closeModal('case-info-modal')">✕</button></div>
+    <div class="modal-body" id="ci-body"></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-edit" id="ci-edit-btn" onclick="switchToEditCase()">✏ Edit Case</button>
+      <button class="btn-sm btn-cancel" onclick="closeModal('case-info-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT/ADD CASE MODAL -->
+<div id="edit-case-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3 id="edit-modal-title">Edit Case</h3><button class="modal-close" onclick="closeModal('edit-case-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ec-orig-id"/>
+      <div class="form-row">
+        <div class="form-group"><label>Case ID</label><input id="ec-id" type="text" placeholder="e.g. CUB-010"/></div>
+        <div class="form-group"><label>Date Filed</label><input id="ec-date" type="date"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Case Type</label><input id="ec-type" type="text" placeholder="e.g. Theft, Fraud"/></div>
+        <div class="form-group"><label>Status</label>
+          <select id="ec-status"><option value="Solved">Solved</option><option value="Pending">Pending</option><option value="Under Investigation">Under Investigation</option><option value="Closed">Closed</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Investigating Officer</label><input id="ec-officer" type="text" placeholder="e.g. Insp. Sharma"/></div>
+        <div class="form-group"><label>Station</label>
+          <select id="ec-station"><option>Cubbon Park Police Station</option><option>Indiranagar Police Station</option><option>Whitefield Police Station</option><option>Jayanagar Police Station</option><option>Yelahanka Police Station</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>FIR Number</label><input id="ec-fir" type="text" placeholder="FIR No."/></div>
+        <div class="form-group"><label>Complainant</label><input id="ec-complainant" type="text" placeholder="Complainant name"/></div>
+      </div>
+      <div class="form-group"><label>Incident Location</label><input id="ec-location" type="text" placeholder="Location of incident"/></div>
+      <div class="form-group"><label>Description</label><textarea id="ec-desc" placeholder="Brief description..."></textarea></div>
+      <div class="form-group"><label>Remarks / Updates</label><textarea id="ec-remarks" placeholder="Remarks or updates..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-save" onclick="saveCase()">💾 Save Case</button>
+      <button class="btn-sm btn-cancel" onclick="closeModal('edit-case-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- OFFICER INFO MODAL -->
+<div id="officer-info-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3 id="oi-title">Officer Profile</h3><button class="modal-close" onclick="closeModal('officer-info-modal')">✕</button></div>
+    <div class="modal-body" id="oi-body"></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-edit" id="oi-edit-btn" onclick="switchToEditOfficer()">✏ Edit Officer</button>
+      <button class="btn-sm btn-cancel" onclick="closeModal('officer-info-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT/ADD OFFICER MODAL -->
+<div id="edit-officer-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3 id="edit-officer-title">Edit Officer</h3><button class="modal-close" onclick="closeModal('edit-officer-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="eo-orig-id"/>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input id="eo-name" type="text" placeholder="Officer full name"/></div>
+        <div class="form-group"><label>Badge ID</label><input id="eo-badge" type="text" placeholder="e.g. BLR-2045"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Rank</label>
+          <select id="eo-rank"><option>Constable</option><option>Head Constable</option><option>ASI</option><option>SI</option><option>Inspector</option><option>Deputy Superintendent</option><option>Superintendent</option><option>ACP</option><option>DCP</option></select>
+        </div>
+        <div class="form-group"><label>Station</label>
+          <select id="eo-station"><option>Cubbon Park Police Station</option><option>Indiranagar Police Station</option><option>Whitefield Police Station</option><option>Jayanagar Police Station</option><option>Yelahanka Police Station</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone</label><input id="eo-phone" type="text" placeholder="Phone number"/></div>
+        <div class="form-group"><label>Email</label><input id="eo-email" type="text" placeholder="Official email"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date of Joining</label><input id="eo-doj" type="date"/></div>
+        <div class="form-group"><label>Years of Service</label><input id="eo-exp" type="text" placeholder="e.g. 12 years"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Specialization</label><input id="eo-spec" type="text" placeholder="e.g. Cybercrime, Narcotics"/></div>
+        <div class="form-group"><label>Status</label>
+          <select id="eo-status"><option value="Active">Active</option><option value="Inactive">Inactive</option><option value="On Leave">On Leave</option><option value="Suspended">Suspended</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Address</label><input id="eo-address" type="text" placeholder="Residential address"/></div>
+      <div class="form-group"><label>Awards / Commendations</label><textarea id="eo-awards" placeholder="Notable awards or commendations..."></textarea></div>
+      <div class="form-group"><label>Remarks</label><textarea id="eo-remarks" placeholder="Additional remarks..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-save" onclick="saveOfficer()">💾 Save Officer</button>
+      <button class="btn-sm btn-cancel" onclick="closeModal('edit-officer-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAT DRILL-DOWN MODAL -->
+<div id="stat-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <h3 id="stat-modal-title">Details</h3>
+      <button class="modal-close" onclick="closeModal('stat-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="stat-modal-body" style="padding:.8rem"></div>
+    <div class="modal-footer"><button class="btn-sm btn-cancel" onclick="closeModal('stat-modal')">Close</button></div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div id="del-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header"><h3 style="color:#e74c3c">Confirm Delete</h3><button class="modal-close" onclick="closeModal('del-modal')">✕</button></div>
+    <div class="modal-body"><p style="color:#ccc;font-size:.88rem">Delete <strong id="del-label" style="color:#c9a227"></strong>? This cannot be undone.</p></div>
+    <div class="modal-footer">
+      <button class="btn-sm btn-delete" onclick="confirmDelete()">🗑 Delete</button>
+      <button class="btn-sm btn-cancel" onclick="closeModal('del-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+var OFFICERS = [
+  // Cubbon Park
+  {id:"OFF-001",name:"DCP Rajesh Kumar",badge:"BLR-C001",rank:"DCP",station:"Cubbon Park Police Station",phone:"9845001001",email:"rajesh.kumar@blrpolice.kar.gov.in",doj:"2005-06-15",exp:"19 years",spec:"Crime Investigation",status:"Active",address:"14, Residency Road, Bengaluru 560025",awards:"Best Officer Award 2018, Gallantry Medal 2015",remarks:"Station in-charge"},
+  {id:"OFF-002",name:"Insp. Mohan Raj",badge:"BLR-C002",rank:"Inspector",station:"Cubbon Park Police Station",phone:"9845001002",email:"mohan.raj@blrpolice.kar.gov.in",doj:"2010-03-01",exp:"14 years",spec:"Theft & Burglary",status:"Active",address:"22, MG Road, Bengaluru 560001",awards:"President's Police Medal 2020",remarks:"Handles property crime cases"},
+  {id:"OFF-003",name:"SI Priya Venkat",badge:"BLR-C003",rank:"SI",station:"Cubbon Park Police Station",phone:"9845001003",email:"priya.venkat@blrpolice.kar.gov.in",doj:"2015-08-20",exp:"9 years",spec:"Cybercrime & Fraud",status:"Active",address:"8, Sampangirama Nagar, Bengaluru",awards:"State Police Excellence 2022",remarks:"Cybercell nodal officer"},
+  {id:"OFF-004",name:"Insp. Suresh Babu",badge:"BLR-C004",rank:"Inspector",station:"Cubbon Park Police Station",phone:"9845001004",email:"suresh.babu@blrpolice.kar.gov.in",doj:"2008-11-10",exp:"16 years",spec:"Fraud & Financial Crimes",status:"Active",address:"5, Infantry Road, Bengaluru",awards:"DGP Commendation 2019",remarks:"Handles financial fraud cases"},
+  {id:"OFF-005",name:"SI Kavya Srinivas",badge:"BLR-C005",rank:"SI",station:"Cubbon Park Police Station",phone:"9845001005",email:"kavya.s@blrpolice.kar.gov.in",doj:"2017-02-14",exp:"7 years",spec:"Missing Persons & Women Safety",status:"Active",address:"11, Lavelle Road, Bengaluru",awards:"Women Safety Excellence 2023",remarks:"Women & child safety unit lead"},
+  {id:"OFF-006",name:"ASI Ravi Shankar",badge:"BLR-C006",rank:"ASI",station:"Cubbon Park Police Station",phone:"9845001006",email:"ravi.shankar@blrpolice.kar.gov.in",doj:"2012-07-05",exp:"12 years",spec:"Vehicle Crime",status:"Active",address:"3, Brigade Road Lane, Bengaluru",awards:"—",remarks:"Vehicle crime specialist"},
+  // Indiranagar
+  {id:"OFF-007",name:"ACP Anitha Sharma",badge:"BLR-I001",rank:"ACP",station:"Indiranagar Police Station",phone:"9845002001",email:"anitha.sharma@blrpolice.kar.gov.in",doj:"2003-09-01",exp:"21 years",spec:"Administration & Coordination",status:"Active",address:"45, Indiranagar 12th Main, Bengaluru",awards:"President's Medal 2017, Best ACP 2021",remarks:"Station in-charge"},
+  {id:"OFF-008",name:"Insp. Kiran Desai",badge:"BLR-I002",rank:"Inspector",station:"Indiranagar Police Station",phone:"9845002002",email:"kiran.desai@blrpolice.kar.gov.in",doj:"2009-04-12",exp:"15 years",spec:"Narcotics & Drugs",status:"Active",address:"78, Indiranagar HAL 2nd Stage",awards:"Anti-Narcotics Excellence 2022",remarks:"Narcotics cell head"},
+  {id:"OFF-009",name:"SI Lakshmi Prasad",badge:"BLR-I003",rank:"SI",station:"Indiranagar Police Station",phone:"9845002003",email:"lakshmi.prasad@blrpolice.kar.gov.in",doj:"2014-06-18",exp:"10 years",spec:"Theft & Assault",status:"Active",address:"33, CMH Road, Indiranagar",awards:"State Commendation 2023",remarks:""},
+  {id:"OFF-010",name:"ASI Deepak Nair",badge:"BLR-I004",rank:"ASI",station:"Indiranagar Police Station",phone:"9845002004",email:"deepak.nair@blrpolice.kar.gov.in",doj:"2016-01-22",exp:"8 years",spec:"Community Policing",status:"Active",address:"12, 100 Feet Rd, Indiranagar",awards:"—",remarks:"Community liaison officer"},
+  {id:"OFF-011",name:"SI Suma Krishnan",badge:"BLR-I005",rank:"SI",station:"Indiranagar Police Station",phone:"9845002005",email:"suma.k@blrpolice.kar.gov.in",doj:"2018-03-30",exp:"6 years",spec:"Cybercrime",status:"On Leave",address:"56, Domlur Layout, Bengaluru",awards:"—",remarks:"Currently on maternity leave"},
+  // Whitefield
+  {id:"OFF-012",name:"ACP Venkat Rao",badge:"BLR-W001",rank:"ACP",station:"Whitefield Police Station",phone:"9845003001",email:"venkat.rao@blrpolice.kar.gov.in",doj:"2002-07-11",exp:"22 years",spec:"Corporate & Financial Crime",status:"Active",address:"102, Whitefield Main Rd",awards:"Best Police Officer 2016, DGP Medal 2020",remarks:"Station in-charge, IT corridor expert"},
+  {id:"OFF-013",name:"Insp. Meena Reddy",badge:"BLR-W002",rank:"Inspector",station:"Whitefield Police Station",phone:"9845003002",email:"meena.reddy@blrpolice.kar.gov.in",doj:"2011-05-19",exp:"13 years",spec:"Corporate Fraud & Cybercrime",status:"Active",address:"28, EPIP Zone, Whitefield",awards:"Cybercrime Excellence 2021",remarks:"Handles IT company related cases"},
+  {id:"OFF-014",name:"SI Ramesh Kumar",badge:"BLR-W003",rank:"SI",station:"Whitefield Police Station",phone:"9845003003",email:"ramesh.kumar@blrpolice.kar.gov.in",doj:"2013-09-25",exp:"11 years",spec:"Theft & Missing Persons",status:"Active",address:"14, Forum Mall Area, Whitefield",awards:"—",remarks:""},
+  {id:"OFF-015",name:"Insp. Anand Patel",badge:"BLR-W004",rank:"Inspector",station:"Whitefield Police Station",phone:"9845003004",email:"anand.patel@blrpolice.kar.gov.in",doj:"2007-12-01",exp:"17 years",spec:"Cybercrime & Data Fraud",status:"Active",address:"67, Prestige Tech Park, Whitefield",awards:"National Cybercrime Award 2023",remarks:"Cyber forensics expert"},
+  {id:"OFF-016",name:"ASI John Fernandes",badge:"BLR-W005",rank:"ASI",station:"Whitefield Police Station",phone:"9845003005",email:"john.f@blrpolice.kar.gov.in",doj:"2015-04-07",exp:"9 years",spec:"General Patrol & Trespass",status:"Active",address:"9, ITPB Road, Whitefield",awards:"—",remarks:""},
+  // Jayanagar
+  {id:"OFF-017",name:"DCP Padma Devi",badge:"BLR-J001",rank:"DCP",station:"Jayanagar Police Station",phone:"9845004001",email:"padma.devi@blrpolice.kar.gov.in",doj:"2001-08-15",exp:"23 years",spec:"Administration & Crime Control",status:"Active",address:"39th Cross, 8th Block, Jayanagar",awards:"President's Medal 2015, DGP Award 2019, Best DCP 2022",remarks:"Station in-charge, longest serving DCP"},
+  {id:"OFF-018",name:"Insp. Harish Gowda",badge:"BLR-J002",rank:"Inspector",station:"Jayanagar Police Station",phone:"9845004002",email:"harish.gowda@blrpolice.kar.gov.in",doj:"2008-02-20",exp:"16 years",spec:"Theft, Robbery & Fraud",status:"Active",address:"4th Block, Jayanagar, Bengaluru",awards:"Best Inspector 2020",remarks:""},
+  {id:"OFF-019",name:"SI Geetha Rao",badge:"BLR-J003",rank:"SI",station:"Jayanagar Police Station",phone:"9845004003",email:"geetha.rao@blrpolice.kar.gov.in",doj:"2013-11-11",exp:"11 years",spec:"Domestic Violence & Women Safety",status:"Active",address:"7th Block, Jayanagar, Bengaluru",awards:"Women Safety Shield 2023",remarks:"Women helpdesk in-charge"},
+  {id:"OFF-020",name:"ASI Mohan Das",badge:"BLR-J004",rank:"ASI",station:"Jayanagar Police Station",phone:"9845004004",email:"mohan.das@blrpolice.kar.gov.in",doj:"2016-06-01",exp:"8 years",spec:"Vehicle Crime",status:"Active",address:"9th Block, Jayanagar, Bengaluru",awards:"—",remarks:""},
+  // Yelahanka
+  {id:"OFF-021",name:"ACP Santosh Naik",badge:"BLR-Y001",rank:"ACP",station:"Yelahanka Police Station",phone:"9845005001",email:"santosh.naik@blrpolice.kar.gov.in",doj:"2004-10-03",exp:"20 years",spec:"Rural Crime & Land Disputes",status:"Active",address:"Old Town, Yelahanka, Bengaluru",awards:"Best ACP North Bengaluru 2021",remarks:"Station in-charge"},
+  {id:"OFF-022",name:"Insp. Baskar Rao",badge:"BLR-Y002",rank:"Inspector",station:"Yelahanka Police Station",phone:"9845005002",email:"baskar.rao@blrpolice.kar.gov.in",doj:"2009-07-14",exp:"15 years",spec:"Land Disputes & Encroachment",status:"Active",address:"Yelahanka New Town, Bengaluru",awards:"Revenue Dispute Resolution Award 2020",remarks:""},
+  {id:"OFF-023",name:"SI Nandini Murthy",badge:"BLR-Y003",rank:"SI",station:"Yelahanka Police Station",phone:"9845005003",email:"nandini.murthy@blrpolice.kar.gov.in",doj:"2014-12-22",exp:"10 years",spec:"Missing Persons & Fraud",status:"Active",address:"Yelahanka Old Town, Bengaluru",awards:"State Women Officer Award 2022",remarks:""},
+  {id:"OFF-024",name:"ASI Raghu Nandan",badge:"BLR-Y004",rank:"ASI",station:"Yelahanka Police Station",phone:"9845005004",email:"raghu.n@blrpolice.kar.gov.in",doj:"2017-09-08",exp:"7 years",spec:"Patrol & Village Liaison",status:"Active",address:"Yelahanka Village, Bengaluru",awards:"—",remarks:"Village liaison officer"}
+];
+
+var OFFICES = [
+  {id:0,name:"Cubbon Park Police Station",area:"Central Bengaluru",address:"No.4, Cubbon Park Rd, Sampangirama Nagar",officer:"DCP Rajesh Kumar",phone:"080-22943500",email:"cubbon@blrpolice.kar.gov.in",icon:"🏛️",established:"1962",cases:[
+    {id:"CUB-001",type:"Theft",officer:"Insp. Mohan Raj",date:"2024-01-10",status:"Solved",desc:"Jewelry theft at MG Road",fir:"FIR/2024/001",complainant:"Ramesh Verma",location:"MG Road",remarks:"Suspect arrested, jewelry recovered"},
+    {id:"CUB-002",type:"Assault",officer:"SI Priya Venkat",date:"2024-02-14",status:"Solved",desc:"Physical altercation near Cubbon Park",fir:"FIR/2024/002",complainant:"Suresh Nair",location:"Cubbon Park Gate 2",remarks:"Both parties settled"},
+    {id:"CUB-003",type:"Fraud",officer:"Insp. Suresh Babu",date:"2024-03-05",status:"Pending",desc:"Online banking fraud",fir:"FIR/2024/003",complainant:"Anita Rao",location:"Online",remarks:"Cybercell notified"},
+    {id:"CUB-004",type:"Missing Person",officer:"SI Kavya Srinivas",date:"2024-03-22",status:"Solved",desc:"Missing child case resolved",fir:"FIR/2024/004",complainant:"Meena Sharma",location:"Sampangirama Nagar",remarks:"Child found safe"},
+    {id:"CUB-005",type:"Vehicle Theft",officer:"ASI Ravi Shankar",date:"2024-04-01",status:"Under Investigation",desc:"Two-wheeler stolen from Brigade Road",fir:"FIR/2024/005",complainant:"Vikram Singh",location:"Brigade Road",remarks:"CCTV footage under review"},
+    {id:"CUB-006",type:"Burglary",officer:"Insp. Mohan Raj",date:"2024-04-18",status:"Pending",desc:"House break-in at Sampangirama Nagar",fir:"FIR/2024/006",complainant:"Latha Krishnan",location:"Sampangirama Nagar",remarks:"Forensics team visited"},
+    {id:"CUB-007",type:"Cybercrime",officer:"SI Priya Venkat",date:"2024-05-02",status:"Under Investigation",desc:"Social media fraud case",fir:"FIR/2024/007",complainant:"Deepak Hegde",location:"Online",remarks:"IP traced, arrest imminent"},
+    {id:"CUB-008",type:"Robbery",officer:"Insp. Suresh Babu",date:"2024-05-20",status:"Solved",desc:"ATM robbery suspect arrested",fir:"FIR/2024/008",complainant:"Canara Bank",location:"Residency Road ATM",remarks:"Suspect in custody"}
+  ]},
+  {id:1,name:"Indiranagar Police Station",area:"East Bengaluru",address:"100 Feet Rd, HAL 2nd Stage, Indiranagar",officer:"ACP Anitha Sharma",phone:"080-25249870",email:"indiranagar@blrpolice.kar.gov.in",icon:"🏢",established:"1978",cases:[
+    {id:"IND-001",type:"Drunk Driving",officer:"Insp. Kiran Desai",date:"2024-01-05",status:"Closed",desc:"Multiple DUI arrests on 100 Feet Rd",fir:"FIR/2024/101",complainant:"Traffic Police",location:"100 Feet Road",remarks:"Fines collected, licenses suspended"},
+    {id:"IND-002",type:"Theft",officer:"SI Lakshmi Prasad",date:"2024-01-28",status:"Solved",desc:"Laptop stolen from café",fir:"FIR/2024/102",complainant:"Rohit Menon",location:"Third Wave Coffee, Indiranagar",remarks:"Thief identified via CCTV"},
+    {id:"IND-003",type:"Noise Complaint",officer:"ASI Deepak Nair",date:"2024-02-10",status:"Closed",desc:"Illegal party activity resolved",fir:"FIR/2024/103",complainant:"Resident Association",location:"12th Main, Indiranagar",remarks:"Venue warned"},
+    {id:"IND-004",type:"Fraud",officer:"Insp. Kiran Desai",date:"2024-03-15",status:"Pending",desc:"Investment scam targeting residents",fir:"FIR/2024/104",complainant:"Multiple victims",location:"Indiranagar",remarks:"Investigation ongoing"},
+    {id:"IND-005",type:"Assault",officer:"SI Lakshmi Prasad",date:"2024-04-08",status:"Solved",desc:"Road rage incident resolved",fir:"FIR/2024/105",complainant:"Arun Kumar",location:"CMH Road",remarks:"Accused arrested"},
+    {id:"IND-006",type:"Drug Possession",officer:"Insp. Kiran Desai",date:"2024-05-01",status:"Under Investigation",desc:"Narcotics found during patrol",fir:"FIR/2024/106",complainant:"Police Patrol",location:"Indiranagar Bus Stand",remarks:"Sent to NCB"},
+    {id:"IND-007",type:"Cybercrime",officer:"SI Suma Krishnan",date:"2024-05-22",status:"Pending",desc:"E-commerce fraud case",fir:"FIR/2024/107",complainant:"Priya Shetty",location:"Online",remarks:"Merchant details being verified"}
+  ]},
+  {id:2,name:"Whitefield Police Station",area:"East Bengaluru (IT Corridor)",address:"EPIP Zone, Whitefield Main Rd",officer:"ACP Venkat Rao",phone:"080-28451200",email:"whitefield@blrpolice.kar.gov.in",icon:"🏗️",established:"1995",cases:[
+    {id:"WHT-001",type:"Corporate Fraud",officer:"Insp. Meena Reddy",date:"2024-01-12",status:"Under Investigation",desc:"Financial fraud at tech company",fir:"FIR/2024/201",complainant:"TechSol Pvt Ltd",location:"EPIP Zone",remarks:"Auditor report pending"},
+    {id:"WHT-002",type:"Theft",officer:"SI Ramesh Kumar",date:"2024-02-03",status:"Solved",desc:"Laptop bag snatching near Forum Mall",fir:"FIR/2024/202",complainant:"Kavya Nair",location:"Forum Mall, Whitefield",remarks:"Accused arrested"},
+    {id:"WHT-003",type:"Trespassing",officer:"ASI John Fernandes",date:"2024-02-20",status:"Closed",desc:"Unauthorized access to IT park",fir:"FIR/2024/203",complainant:"IT Park Security",location:"EPIP Phase 1",remarks:"Warning issued"},
+    {id:"WHT-004",type:"Hit and Run",officer:"Insp. Meena Reddy",date:"2024-03-10",status:"Solved",desc:"Accident on ORR, suspect nabbed",fir:"FIR/2024/204",complainant:"Sanjay Gupta",location:"Outer Ring Road",remarks:"Driver arrested"},
+    {id:"WHT-005",type:"Missing Person",officer:"SI Ramesh Kumar",date:"2024-04-05",status:"Pending",desc:"Employee went missing from campus",fir:"FIR/2024/205",complainant:"Infosys HR",location:"Infosys Campus",remarks:"Last seen near campus gate"},
+    {id:"WHT-006",type:"Cybercrime",officer:"Insp. Anand Patel",date:"2024-04-25",status:"Under Investigation",desc:"Data breach at startup",fir:"FIR/2024/206",complainant:"StartupX",location:"Online",remarks:"Forensic audit in progress"},
+    {id:"WHT-007",type:"Vehicle Theft",officer:"SI Ramesh Kumar",date:"2024-05-10",status:"Pending",desc:"Car stolen from apartment complex",fir:"FIR/2024/207",complainant:"Rahul Joshi",location:"Prestige Shantiniketan",remarks:"Vehicle tracker disabled"},
+    {id:"WHT-008",type:"Assault",officer:"ASI John Fernandes",date:"2024-05-28",status:"Solved",desc:"Workplace altercation resolved",fir:"FIR/2024/208",complainant:"Wipro HR",location:"Wipro Campus",remarks:"Both employees counselled"},
+    {id:"WHT-009",type:"Fraud",officer:"Insp. Meena Reddy",date:"2024-06-01",status:"Pending",desc:"Property document forgery",fir:"FIR/2024/209",complainant:"Ravi Kumar",location:"Whitefield",remarks:"Documents sent for forensic check"}
+  ]},
+  {id:3,name:"Jayanagar Police Station",area:"South Bengaluru",address:"39th Cross, 8th Block, Jayanagar",officer:"DCP Padma Devi",phone:"080-26634411",email:"jayanagar@blrpolice.kar.gov.in",icon:"🏘️",established:"1955",cases:[
+    {id:"JAY-001",type:"Theft",officer:"Insp. Harish Gowda",date:"2024-01-08",status:"Solved",desc:"Mobile phone snatching at market",fir:"FIR/2024/301",complainant:"Sunita Rao",location:"Jayanagar 4th Block Market",remarks:"Thief caught on CCTV"},
+    {id:"JAY-002",type:"Domestic Violence",officer:"SI Geetha Rao",date:"2024-01-25",status:"Closed",desc:"Domestic dispute mediated",fir:"FIR/2024/302",complainant:"Meera Devi",location:"Jayanagar 8th Block",remarks:"Family counselling done"},
+    {id:"JAY-003",type:"Fraud",officer:"Insp. Harish Gowda",date:"2024-02-18",status:"Pending",desc:"Chit fund fraud case",fir:"FIR/2024/303",complainant:"20 Residents",location:"Jayanagar",remarks:"Fund operator absconding"},
+    {id:"JAY-004",type:"Vehicle Theft",officer:"ASI Mohan Das",date:"2024-03-08",status:"Solved",desc:"Stolen scooter recovered",fir:"FIR/2024/304",complainant:"Ganesh Kumar",location:"Jayanagar 9th Block",remarks:"Vehicle traced via GPS"},
+    {id:"JAY-005",type:"Burglary",officer:"SI Geetha Rao",date:"2024-04-12",status:"Under Investigation",desc:"Residential break-in under probe",fir:"FIR/2024/305",complainant:"Lakshmi Prasad",location:"Jayanagar 7th Block",remarks:"Forensic team visited"},
+    {id:"JAY-006",type:"Robbery",officer:"Insp. Harish Gowda",date:"2024-05-05",status:"Solved",desc:"Chain snatching suspect arrested",fir:"FIR/2024/306",complainant:"Radha Menon",location:"JP Nagar Junction",remarks:"Accused in judicial custody"}
+  ]},
+  {id:4,name:"Yelahanka Police Station",area:"North Bengaluru",address:"Old Town, Yelahanka, Bengaluru North",officer:"ACP Santosh Naik",phone:"080-28469100",email:"yelahanka@blrpolice.kar.gov.in",icon:"🏠",established:"1980",cases:[
+    {id:"YEL-001",type:"Land Dispute",officer:"Insp. Baskar Rao",date:"2024-01-15",status:"Under Investigation",desc:"Agricultural land boundary dispute",fir:"FIR/2024/401",complainant:"Ramu Gowda",location:"Yelahanka Village",remarks:"Revenue records being checked"},
+    {id:"YEL-002",type:"Theft",officer:"SI Nandini Murthy",date:"2024-02-08",status:"Solved",desc:"Construction material theft recovered",fir:"FIR/2024/402",complainant:"Builder XYZ",location:"Yelahanka New Town",remarks:"Material seized, accused arrested"},
+    {id:"YEL-003",type:"Assault",officer:"ASI Raghu Nandan",date:"2024-02-28",status:"Solved",desc:"Village dispute altercation resolved",fir:"FIR/2024/403",complainant:"Krishnappa",location:"Yelahanka Old Town",remarks:"Panchayat mediation done"},
+    {id:"YEL-004",type:"Missing Person",officer:"SI Nandini Murthy",date:"2024-03-20",status:"Pending",desc:"Elderly person missing from home",fir:"FIR/2024/404",complainant:"Suresh Gowda",location:"Yelahanka",remarks:"Search parties deployed"},
+    {id:"YEL-005",type:"Vehicle Theft",officer:"Insp. Baskar Rao",date:"2024-04-10",status:"Solved",desc:"Stolen truck recovered near airport",fir:"FIR/2024/405",complainant:"Transport Co.",location:"KIAL Road",remarks:"Driver held"},
+    {id:"YEL-006",type:"Fraud",officer:"SI Nandini Murthy",date:"2024-05-15",status:"Pending",desc:"Fake job offer scam",fir:"FIR/2024/406",complainant:"12 Victims",location:"Online",remarks:"Suspect identified"},
+    {id:"YEL-007",type:"Illegal Encroachment",officer:"Insp. Baskar Rao",date:"2024-05-30",status:"Under Investigation",desc:"Government land encroachment",fir:"FIR/2024/407",complainant:"BBMP",location:"Yelahanka North",remarks:"Survey being conducted"}
+  ]}
+];
+
+var users=[{username:"admin",password:"admin123",name:"Admin Officer",badge:"BLR-0001",rank:"Superintendent",station:"Cubbon Park Police Station"}];
+var currentUser=null,deletePending=null,deleteType=null,detailBackTarget='offices';
+var STATUS_LIST=['Solved','Pending','Under Investigation','Closed'];
+var STATUS_CLASS={'Solved':'status-solved','Pending':'status-pending','Under Investigation':'status-investigation','Closed':'status-closed'};
+var STATUS_ICON={'Solved':'✅','Pending':'⏳','Under Investigation':'🔍','Closed':'🔒'};
+var collapsedSections={};
+
+// ====== AUTH ======
+function switchTab(t){
+  document.getElementById('login-form').classList.toggle('hidden',t!=='login');
+  document.getElementById('register-form').classList.toggle('hidden',t==='login');
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-register').classList.toggle('active',t!=='login');
+  document.getElementById('auth-msg').classList.add('hidden');
+}
+function showMsg(txt,type){var m=document.getElementById('auth-msg');m.textContent=txt;m.className='msg '+type;m.classList.remove('hidden');}
+function doLogin(){
+  var u=document.getElementById('l-user').value.trim(),p=document.getElementById('l-pass').value;
+  if(!u||!p){showMsg('Enter username and password.','error');return;}
+  for(var i=0;i<users.length;i++){if(users[i].username===u&&users[i].password===p){currentUser=users[i];enterApp();return;}}
+  showMsg('Invalid credentials. Try admin / admin123','error');
+}
+function doRegister(){
+  var name=document.getElementById('r-name').value.trim(),badge=document.getElementById('r-badge').value.trim(),
+      user=document.getElementById('r-user').value.trim(),pass=document.getElementById('r-pass').value,
+      rank=document.getElementById('r-rank').value,station=document.getElementById('r-station').value;
+  if(!name||!badge||!user||!pass){showMsg('All fields required.','error');return;}
+  for(var i=0;i<users.length;i++){if(users[i].username===user){showMsg('Username taken.','error');return;}}
+  users.push({username:user,password:pass,name:name,badge:badge,rank:rank,station:station});
+  showMsg('Registered! You can now login.','success');
+  ['r-name','r-badge','r-user','r-pass'].forEach(function(id){document.getElementById(id).value='';});
+  setTimeout(function(){switchTab('login');},1600);
+}
+function enterApp(){
+  document.getElementById('auth-page').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('user-info').textContent=currentUser.rank+' '+currentUser.name;
+  var h=new Date().getHours();
+  document.getElementById('dash-greeting').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+currentUser.name+'.';
+  refreshAll();
+}
+function logout(){
+  currentUser=null;
+  document.getElementById('main-app').classList.add('hidden');
+  document.getElementById('auth-page').classList.remove('hidden');
+  document.getElementById('l-user').value='';document.getElementById('l-pass').value='';
+  document.getElementById('auth-msg').classList.add('hidden');
+  switchTab('login');
+}
+
+// ====== HELPERS ======
+function allCases(){var a=[];for(var i=0;i<OFFICES.length;i++)for(var j=0;j<OFFICES[i].cases.length;j++){var c=OFFICES[i].cases[j];a.push(Object.assign({},c,{station:OFFICES[i].name,officeId:i}));}return a;}
+function countBy(arr,key,val){var n=0;for(var i=0;i<arr.length;i++)if(arr[i][key]===val)n++;return n;}
+function badgeHTML(s){var m={'Solved':'solved','Pending':'pending','Under Investigation':'investigation','Closed':'closed'};return'<span class="badge '+(m[s]||'pending')+'">'+s+'</span>';}
+function findCase(cid){for(var i=0;i<OFFICES.length;i++)for(var j=0;j<OFFICES[i].cases.length;j++)if(OFFICES[i].cases[j].id===cid)return{c:OFFICES[i].cases[j],o:OFFICES[i],j:j};return null;}
+function findOfficer(oid){for(var i=0;i<OFFICERS.length;i++)if(OFFICERS[i].id===oid)return i;return -1;}
+function statusColor(s){var m={'Active':'#27ae60','Inactive':'#e74c3c','On Leave':'#e67e22','Suspended':'#95a5a6'};return m[s]||'#aac';}
+function initials(name){var p=name.replace(/^(Insp\.|SI|ASI|ACP|DCP|HC)\s+/i,'').split(' ');return(p[0]?p[0][0]:'')+(p[1]?p[1][0]:'');}
+
+// ====== REFRESH ======
+function refreshAll(){buildDashboard();renderOffices();renderOfficers();renderAllCases();renderAdminCases();renderAdminOfficers();}
+
+// ====== DASHBOARD ======
+function buildDashboard(){
+  var all=allCases();
+  var solved=all.filter(function(c){return c.status==='Solved';});
+  var pending=all.filter(function(c){return c.status==='Pending'||c.status==='Under Investigation';});
+  document.getElementById('st-total').textContent=all.length;
+  document.getElementById('st-solved').textContent=solved.length;
+  document.getElementById('st-pending').textContent=pending.length;
+  document.getElementById('st-officers').textContent=OFFICERS.length;
+  document.getElementById('dash-offices').innerHTML=OFFICES.map(officeCardHTML).join('');
+}
+
+// ====== OFFICE CARDS ======
+function officeCardHTML(o){
+  var s=countBy(o.cases,'status','Solved'),p=countBy(o.cases,'status','Pending')+countBy(o.cases,'status','Under Investigation');
+  var offCount=countBy(OFFICERS,'station',o.name);
+  return'<div class="office-card" onclick="viewOffice('+o.id+')">'
+    +'<div class="ocard-header"><div class="office-icon">'+o.icon+'</div><div><h3>'+o.name+'</h3><p>'+o.area+'</p></div></div>'
+    +'<div class="ocard-body">'
+    +'<div class="mini-stats"><div class="mini-stat t"><div class="n">'+o.cases.length+'</div><div class="l">Cases</div></div>'
+    +'<div class="mini-stat s"><div class="n">'+s+'</div><div class="l">Solved</div></div>'
+    +'<div class="mini-stat p"><div class="n">'+p+'</div><div class="l">Pending</div></div>'
+    +'<div class="mini-stat" style="background:#0a1628"><div class="n" style="color:#9b59b6;font-size:.95rem">'+offCount+'</div><div class="l">Officers</div></div>'
+    +'</div>'
+    +'<div class="office-meta"><span>👮 '+o.officer+'</span><span>📞 '+o.phone+'</span><span>📍 '+o.address+'</span></div>'
+    +'<button class="view-btn">View Details →</button></div></div>';
+}
+function renderOffices(){
+  var q=(document.getElementById('office-search').value||'').toLowerCase();
+  document.getElementById('offices-grid').innerHTML=OFFICES.filter(function(o){return !q||o.name.toLowerCase().indexOf(q)>-1||o.area.toLowerCase().indexOf(q)>-1;}).map(officeCardHTML).join('');
+}
+
+// ====== OFFICERS PAGE ======
+function officerCardHTML(off){
+  var sColor=statusColor(off.status);
+  return'<div class="officer-card">'
+    +'<div style="display:flex;align-items:flex-start;justify-content:space-between">'
+    +'<div class="officer-avatar">'+initials(off.name)+'</div>'
+    +'<span style="font-size:.68rem;padding:3px 8px;border-radius:10px;font-weight:700;background:'+sColor+'22;color:'+sColor+';border:1px solid '+sColor+'55">'+off.status+'</span>'
+    +'</div>'
+    +'<div class="officer-name">'+off.name+'</div>'
+    +'<div class="officer-rank">'+off.rank+' · '+off.badge+'</div>'
+    +'<div class="officer-detail-row"><span class="lbl">Station</span><span>'+off.station+'</span></div>'
+    +'<div class="officer-detail-row"><span class="lbl">Phone</span><span>'+off.phone+'</span></div>'
+    +'<div class="officer-detail-row"><span class="lbl">Email</span><span style="word-break:break-all">'+off.email+'</span></div>'
+    +'<div class="officer-detail-row"><span class="lbl">Specialization</span><span>'+off.spec+'</span></div>'
+    +'<div class="officer-detail-row"><span class="lbl">Service</span><span>'+off.exp+'</span></div>'
+    +'<div class="officer-actions">'
+    +'<button class="btn-sm btn-view" onclick="openOfficerInfo(\''+off.id+'\')">👁 View</button>'
+    +'<button class="btn-sm btn-edit" onclick="openEditOfficer(\''+off.id+'\')">✏ Edit</button>'
+    +'</div></div>';
+}
+function renderOfficers(){
+  var q=(document.getElementById('officer-search')?document.getElementById('officer-search').value||'':'').toLowerCase();
+  var sf=(document.getElementById('officer-station-filter')?document.getElementById('officer-station-filter').value||'':'');
+  var filtered=OFFICERS.filter(function(o){
+    var mq=!q||o.name.toLowerCase().indexOf(q)>-1||o.badge.toLowerCase().indexOf(q)>-1||o.rank.toLowerCase().indexOf(q)>-1||o.station.toLowerCase().indexOf(q)>-1;
+    var ms=!sf||o.station===sf;
+    return mq&&ms;
+  });
+  var el=document.getElementById('officers-grid');
+  if(el)el.innerHTML=filtered.length?filtered.map(officerCardHTML).join(''):'<p style="color:#aac;font-size:.88rem">No officers found.</p>';
+}
+
+// ====== DETAIL PAGE ======
+function viewOffice(id){
+  detailBackTarget='offices';
+  var o=OFFICES[id];
+  var s=countBy(o.cases,'status','Solved'),p=countBy(o.cases,'status','Pending'),inv=countBy(o.cases,'status','Under Investigation'),cl=countBy(o.cases,'status','Closed');
+  var stationOfficers=OFFICERS.filter(function(off){return off.station===o.name;});
+  var casesWS=o.cases.map(function(c){return Object.assign({},c,{station:o.name});});
+  var html='<div class="detail-header">'
+    +'<div style="font-size:2rem">'+o.icon+'</div>'
+    +'<div class="detail-info"><h2>'+o.name+'</h2><p>'+o.area+'</p>'
+    +'<div class="detail-meta"><span>👮 '+o.officer+'</span><span>📞 '+o.phone+'</span><span>✉️ '+o.email+'</span><span>📍 '+o.address+'</span><span>🏛 Est. '+o.established+'</span></div>'
+    +'</div></div>'
+    +'<div class="detail-stats">'
+    +'<div class="d-stat t"><div class="n">'+o.cases.length+'</div><div class="l">Total Cases</div></div>'
+    +'<div class="d-stat s"><div class="n">'+s+'</div><div class="l">Solved</div></div>'
+    +'<div class="d-stat p"><div class="n">'+(p+inv)+'</div><div class="l">Pending</div></div>'
+    +'<div class="d-stat r"><div class="n">'+stationOfficers.length+'</div><div class="l">Officers</div></div>'
+    +'</div>'
+    +'<div class="section-tabs">'
+    +'<button class="section-tab active" id="dtab-cases" onclick="switchDetailTab(\'cases\','+id+')">📋 Cases</button>'
+    +'<button class="section-tab" id="dtab-officers" onclick="switchDetailTab(\'officers\','+id+')">👮 Officers ('+stationOfficers.length+')</button>'
+    +'</div>'
+    +'<div id="detail-cases-section">'+statusTablesHTML(casesWS,false,'detail'+id)+'</div>'
+    +'<div id="detail-officers-section" class="hidden"><div class="officers-grid">'+stationOfficers.map(officerCardHTML).join('')+'</div></div>';
+  document.getElementById('detail-content').innerHTML=html;
+  document.getElementById('detail-back-btn').textContent='← Back to Offices';
+  showPage('detail-page',null);
+}
+function switchDetailTab(tab,officeId){
+  document.getElementById('detail-cases-section').classList.toggle('hidden',tab!=='cases');
+  document.getElementById('detail-officers-section').classList.toggle('hidden',tab==='cases');
+  document.getElementById('dtab-cases').classList.toggle('active',tab==='cases');
+  document.getElementById('dtab-officers').classList.toggle('active',tab!=='cases');
+}
+function goBack(){showPage(detailBackTarget==='offices'?'offices':'officers-page',detailBackTarget==='offices'?'nav-offices':'nav-officers');}
+
+// ====== STATUS TABLES ======
+function statusTablesHTML(cases,showStation,prefix){
+  var html='';
+  for(var si=0;si<STATUS_LIST.length;si++){
+    var st=STATUS_LIST[si],key=prefix+'-'+st,collapsed=!!collapsedSections[key];
+    var filtered=cases.filter(function(c){return c.status===st;});
+    html+='<div class="status-section '+STATUS_CLASS[st]+'">'
+      +'<div class="status-section-header" onclick="toggleSection(\''+key+'\')">'
+      +'<span>'+STATUS_ICON[st]+'</span><h4>'+st+'</h4>'
+      +'<span class="count-badge">'+filtered.length+' case'+(filtered.length!==1?'s':'')+'</span>'
+      +'<span class="collapse-arrow'+(collapsed?' collapsed':'')+'">▼</span>'
+      +'</div>'
+      +'<div class="status-table-wrap'+(collapsed?' hidden':'')+'" id="sec-'+key+'">';
+    if(!filtered.length){html+='<p style="padding:.9rem 1rem;color:#aac;font-size:.82rem">No '+st.toLowerCase()+' cases.</p>';}
+    else{
+      html+='<table class="cases-table"><thead><tr><th>Case ID</th><th>Type</th><th>Officer</th><th>Date</th>'+(showStation?'<th>Station</th>':'')+'<th>Status</th></tr></thead><tbody>';
+      for(var ci=0;ci<filtered.length;ci++){var c=filtered[ci];
+        html+='<tr><td><span class="case-id-link" onclick="openCaseInfo(\''+c.id+'\')">'+c.id+'</span></td>'
+          +'<td>'+c.type+'</td><td>'+c.officer+'</td><td>'+c.date+'</td>'
+          +(showStation?'<td style="color:#aac;font-size:.76rem">'+c.station+'</td>':'')
+          +'<td>'+badgeHTML(c.status)+'</td></tr>';
+      }
+      html+='</tbody></table>';
+    }
+    html+='</div></div>';
+  }
+  return html;
+}
+function toggleSection(key){
+  collapsedSections[key]=!collapsedSections[key];
+  var w=document.getElementById('sec-'+key);if(w)w.classList.toggle('hidden',!!collapsedSections[key]);
+  var hdrs=document.querySelectorAll('.status-section-header');
+  for(var i=0;i<hdrs.length;i++){
+    if(hdrs[i].getAttribute('onclick')==="toggleSection('"+key+"')"){
+      var a=hdrs[i].querySelector('.collapse-arrow');if(a)a.classList.toggle('collapsed',!!collapsedSections[key]);
+    }
+  }
+}
+
+// ====== ALL CASES ======
+function renderAllCases(){
+  var q=(document.getElementById('case-search')?document.getElementById('case-search').value||'':'').toLowerCase();
+  var cases=allCases();
+  if(q)cases=cases.filter(function(c){return c.id.toLowerCase().indexOf(q)>-1||c.type.toLowerCase().indexOf(q)>-1||c.officer.toLowerCase().indexOf(q)>-1||c.station.toLowerCase().indexOf(q)>-1;});
+  var el=document.getElementById('all-cases-body');if(el)el.innerHTML=statusTablesHTML(cases,true,'allcases');
+}
+
+// ====== CASE INFO MODAL ======
+function openCaseInfo(cid){
+  var res=findCase(cid);if(!res)return;var c=res.c,o=res.o;
+  document.getElementById('ci-title').textContent='Case '+c.id;
+  document.getElementById('ci-edit-btn').setAttribute('data-cid',cid);
+  document.getElementById('ci-body').innerHTML=
+    '<div class="info-grid">'
+    +'<div class="info-item"><label>Case ID</label><span style="color:#c9a227;font-weight:700">'+c.id+'</span></div>'
+    +'<div class="info-item"><label>Status</label><span>'+badgeHTML(c.status)+'</span></div>'
+    +'<div class="info-item"><label>Case Type</label><span>'+c.type+'</span></div>'
+    +'<div class="info-item"><label>Date Filed</label><span>'+c.date+'</span></div>'
+    +'<div class="info-item"><label>Investigating Officer</label><span>'+c.officer+'</span></div>'
+    +'<div class="info-item"><label>Station</label><span>'+o.name+'</span></div>'
+    +'<div class="info-item"><label>FIR Number</label><span>'+(c.fir||'—')+'</span></div>'
+    +'<div class="info-item"><label>Complainant</label><span>'+(c.complainant||'—')+'</span></div>'
+    +'<div class="info-item full"><label>Incident Location</label><span>'+(c.location||'—')+'</span></div>'
+    +'<div class="info-item full"><label>Description</label><span>'+(c.desc||'—')+'</span></div>'
+    +'<div class="info-item full"><label>Remarks / Updates</label><span>'+(c.remarks||'—')+'</span></div>'
+    +'</div>';
+  document.getElementById('case-info-modal').classList.remove('hidden');
+}
+function switchToEditCase(){var cid=document.getElementById('ci-edit-btn').getAttribute('data-cid');closeModal('case-info-modal');openEditCase(cid);}
+
+// ====== OFFICER INFO MODAL ======
+function openOfficerInfo(oid){
+  var idx=findOfficer(oid);if(idx<0)return;var o=OFFICERS[idx];
+  document.getElementById('oi-title').textContent='Officer Profile';
+  document.getElementById('oi-edit-btn').setAttribute('data-oid',oid);
+  var sColor=statusColor(o.status);
+  var casesByOfficer=allCases().filter(function(c){return c.officer===o.name;});
+  document.getElementById('oi-body').innerHTML=
+    '<div class="officer-modal-header">'
+    +'<div class="officer-modal-avatar">'+initials(o.name)+'</div>'
+    +'<div><div style="font-size:1.1rem;font-weight:700;color:#fff">'+o.name+'</div>'
+    +'<div style="font-size:.8rem;color:#c9a227;margin:.2rem 0">'+o.rank+' · '+o.badge+'</div>'
+    +'<span style="font-size:.7rem;padding:2px 9px;border-radius:10px;font-weight:700;background:'+sColor+'22;color:'+sColor+';border:1px solid '+sColor+'55">'+o.status+'</span>'
+    +'</div></div>'
+    +'<div class="info-grid">'
+    +'<div class="info-item"><label>Badge ID</label><span style="color:#c9a227">'+o.badge+'</span></div>'
+    +'<div class="info-item"><label>Rank</label><span>'+o.rank+'</span></div>'
+    +'<div class="info-item"><label>Station</label><span>'+o.station+'</span></div>'
+    +'<div class="info-item"><label>Date of Joining</label><span>'+(o.doj||'—')+'</span></div>'
+    +'<div class="info-item"><label>Years of Service</label><span>'+o.exp+'</span></div>'
+    +'<div class="info-item"><label>Specialization</label><span>'+o.spec+'</span></div>'
+    +'<div class="info-item"><label>Phone</label><span>'+o.phone+'</span></div>'
+    +'<div class="info-item"><label>Email</label><span style="word-break:break-all">'+o.email+'</span></div>'
+    +'<div class="info-item full"><label>Address</label><span>'+(o.address||'—')+'</span></div>'
+    +'<div class="info-item full"><label>Awards / Commendations</label><span>'+(o.awards||'—')+'</span></div>'
+    +'<div class="info-item full"><label>Remarks</label><span>'+(o.remarks||'—')+'</span></div>'
+    +'</div>'
+    +'<div style="margin-top:.8rem;padding:.7rem;background:#0a1628;border-radius:6px;border:1px solid #1e3a5f">'
+    +'<div style="font-size:.75rem;color:#aac;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.4px">Cases Handled ('+casesByOfficer.length+')</div>'
+    +'<div style="display:flex;gap:.5rem;flex-wrap:wrap">'
+    +(casesByOfficer.length?casesByOfficer.map(function(c){return'<span style="font-size:.72rem;padding:2px 8px;border-radius:4px;background:#c9a22722;color:#c9a227;border:1px solid #c9a22755;cursor:pointer" onclick="closeModal(\'officer-info-modal\');openCaseInfo(\''+c.id+'\')">'+c.id+'</span>';}).join(''):'<span style="font-size:.78rem;color:#aac">No cases found</span>')
+    +'</div></div>';
+  document.getElementById('officer-info-modal').classList.remove('hidden');
+}
+function switchToEditOfficer(){var oid=document.getElementById('oi-edit-btn').getAttribute('data-oid');closeModal('officer-info-modal');openEditOfficer(oid);}
+
+// ====== EDIT/ADD OFFICER ======
+function openAddOfficerModal(){
+  document.getElementById('edit-officer-title').textContent='Add New Officer';
+  document.getElementById('eo-orig-id').value='';
+  ['eo-name','eo-badge','eo-phone','eo-email','eo-doj','eo-exp','eo-spec','eo-address','eo-awards','eo-remarks'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('eo-rank').value='Constable';
+  document.getElementById('eo-station').value='Cubbon Park Police Station';
+  document.getElementById('eo-status').value='Active';
+  document.getElementById('edit-officer-modal').classList.remove('hidden');
+}
+function openEditOfficer(oid){
+  var idx=findOfficer(oid);if(idx<0)return;var o=OFFICERS[idx];
+  document.getElementById('edit-officer-title').textContent='Edit Officer — '+o.name;
+  document.getElementById('eo-orig-id').value=o.id;
+  document.getElementById('eo-name').value=o.name;
+  document.getElementById('eo-badge').value=o.badge;
+  document.getElementById('eo-rank').value=o.rank;
+  document.getElementById('eo-station').value=o.station;
+  document.getElementById('eo-phone').value=o.phone;
+  document.getElementById('eo-email').value=o.email;
+  document.getElementById('eo-doj').value=o.doj||'';
+  document.getElementById('eo-exp').value=o.exp||'';
+  document.getElementById('eo-spec').value=o.spec||'';
+  document.getElementById('eo-status').value=o.status||'Active';
+  document.getElementById('eo-address').value=o.address||'';
+  document.getElementById('eo-awards').value=o.awards||'';
+  document.getElementById('eo-remarks').value=o.remarks||'';
+  document.getElementById('edit-officer-modal').classList.remove('hidden');
+}
+function saveOfficer(){
+  var origId=document.getElementById('eo-orig-id').value;
+  var name=document.getElementById('eo-name').value.trim(),badge=document.getElementById('eo-badge').value.trim();
+  if(!name||!badge){alert('Name and Badge ID are required.');return;}
+  var updated={
+    id:origId||('OFF-'+String(Date.now()).slice(-4)),
+    name:name,badge:badge,
+    rank:document.getElementById('eo-rank').value,
+    station:document.getElementById('eo-station').value,
+    phone:document.getElementById('eo-phone').value.trim(),
+    email:document.getElementById('eo-email').value.trim(),
+    doj:document.getElementById('eo-doj').value,
+    exp:document.getElementById('eo-exp').value.trim(),
+    spec:document.getElementById('eo-spec').value.trim(),
+    status:document.getElementById('eo-status').value,
+    address:document.getElementById('eo-address').value.trim(),
+    awards:document.getElementById('eo-awards').value.trim(),
+    remarks:document.getElementById('eo-remarks').value.trim()
+  };
+  if(origId){var idx=findOfficer(origId);if(idx>=0)OFFICERS[idx]=updated;}
+  else{OFFICERS.push(updated);}
+  closeModal('edit-officer-modal');refreshAll();
+}
+
+// ====== EDIT/ADD CASE ======
+function openAddCaseModal(){
+  document.getElementById('edit-modal-title').textContent='Add New Case';
+  document.getElementById('ec-orig-id').value='';
+  ['ec-id','ec-type','ec-officer','ec-date','ec-fir','ec-complainant','ec-location','ec-desc','ec-remarks'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('ec-status').value='Pending';
+  document.getElementById('edit-case-modal').classList.remove('hidden');
+}
+function openEditCase(cid){
+  var res=findCase(cid);if(!res)return;var c=res.c,o=res.o;
+  document.getElementById('edit-modal-title').textContent='Edit Case — '+c.id;
+  document.getElementById('ec-orig-id').value=c.id;
+  document.getElementById('ec-id').value=c.id;
+  document.getElementById('ec-type').value=c.type;
+  document.getElementById('ec-officer').value=c.officer;
+  document.getElementById('ec-date').value=c.date;
+  document.getElementById('ec-status').value=c.status;
+  document.getElementById('ec-station').value=o.name;
+  document.getElementById('ec-fir').value=c.fir||'';
+  document.getElementById('ec-complainant').value=c.complainant||'';
+  document.getElementById('ec-location').value=c.location||'';
+  document.getElementById('ec-desc').value=c.desc||'';
+  document.getElementById('ec-remarks').value=c.remarks||'';
+  document.getElementById('edit-case-modal').classList.remove('hidden');
+}
+function saveCase(){
+  var origId=document.getElementById('ec-orig-id').value,newId=document.getElementById('ec-id').value.trim();
+  var type=document.getElementById('ec-type').value.trim(),officer=document.getElementById('ec-officer').value.trim(),date=document.getElementById('ec-date').value;
+  if(!newId||!type||!officer||!date){alert('Case ID, Type, Officer and Date required.');return;}
+  var stationName=document.getElementById('ec-station').value,targetOffice=null;
+  for(var i=0;i<OFFICES.length;i++){if(OFFICES[i].name===stationName){targetOffice=OFFICES[i];break;}}
+  if(!targetOffice){alert('Station not found.');return;}
+  var newCase={id:newId,type:type,officer:officer,date:date,status:document.getElementById('ec-status').value,
+    fir:document.getElementById('ec-fir').value.trim(),complainant:document.getElementById('ec-complainant').value.trim(),
+    location:document.getElementById('ec-location').value.trim(),desc:document.getElementById('ec-desc').value.trim(),
+    remarks:document.getElementById('ec-remarks').value.trim()};
+  if(origId){for(var i=0;i<OFFICES.length;i++){for(var j=0;j<OFFICES[i].cases.length;j++){if(OFFICES[i].cases[j].id===origId){OFFICES[i].cases.splice(j,1);break;}}}}
+  targetOffice.cases.push(newCase);
+  closeModal('edit-case-modal');refreshAll();
+}
+
+// ====== DELETE ======
+function openDeleteCase(cid){deletePending=cid;deleteType='case';document.getElementById('del-label').textContent='case '+cid;document.getElementById('del-modal').classList.remove('hidden');}
+function openDeleteOfficer(oid){deletePending=oid;deleteType='officer';var idx=findOfficer(oid);document.getElementById('del-label').textContent='officer '+(idx>=0?OFFICERS[idx].name:oid);document.getElementById('del-modal').classList.remove('hidden');}
+function confirmDelete(){
+  if(deleteType==='case'){for(var i=0;i<OFFICES.length;i++){for(var j=0;j<OFFICES[i].cases.length;j++){if(OFFICES[i].cases[j].id===deletePending){OFFICES[i].cases.splice(j,1);break;}}}}
+  else if(deleteType==='officer'){var idx=findOfficer(deletePending);if(idx>=0)OFFICERS.splice(idx,1);}
+  deletePending=null;deleteType=null;closeModal('del-modal');refreshAll();
+}
+
+// ====== ADMIN ======
+function switchAdminTab(tab){
+  document.getElementById('admin-cases-section').classList.toggle('hidden',tab!=='cases');
+  document.getElementById('admin-officers-section').classList.toggle('hidden',tab!=='officers');
+  document.getElementById('admin-users-section').classList.toggle('hidden',tab!=='users');
+  ['cases','officers','users'].forEach(function(t){document.getElementById('atab-'+t).classList.toggle('active',t===tab);});
+  if(tab==='users')renderUsers();
+  if(tab==='officers')renderAdminOfficers();
+}
+function renderAdminCases(){
+  var q=(document.getElementById('admin-case-search')?document.getElementById('admin-case-search').value||'':'').toLowerCase();
+  var cases=allCases();
+  if(q)cases=cases.filter(function(c){return c.id.toLowerCase().indexOf(q)>-1||c.type.toLowerCase().indexOf(q)>-1||c.officer.toLowerCase().indexOf(q)>-1||c.station.toLowerCase().indexOf(q)>-1;});
+  var html='';
+  for(var si=0;si<STATUS_LIST.length;si++){
+    var st=STATUS_LIST[si],key='admin-'+st,collapsed=!!collapsedSections[key];
+    var filtered=cases.filter(function(c){return c.status===st;});
+    html+='<div class="status-section '+STATUS_CLASS[st]+'">'
+      +'<div class="status-section-header" onclick="toggleSection(\''+key+'\')">'
+      +'<span>'+STATUS_ICON[st]+'</span><h4>'+st+'</h4>'
+      +'<span class="count-badge">'+filtered.length+' case'+(filtered.length!==1?'s':'')+'</span>'
+      +'<span class="collapse-arrow'+(collapsed?' collapsed':'')+'">▼</span></div>'
+      +'<div class="status-table-wrap'+(collapsed?' hidden':'')+'" id="sec-'+key+'">';
+    if(!filtered.length){html+='<p style="padding:.9rem 1rem;color:#aac;font-size:.82rem">No '+st.toLowerCase()+' cases.</p>';}
+    else{
+      html+='<table class="cases-table"><thead><tr><th>Case ID</th><th>Type</th><th>Officer</th><th>Date</th><th>Station</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+      for(var ci=0;ci<filtered.length;ci++){var c=filtered[ci];
+        html+='<tr><td><span class="case-id-link" onclick="openCaseInfo(\''+c.id+'\')">'+c.id+'</span></td>'
+          +'<td>'+c.type+'</td><td>'+c.officer+'</td><td>'+c.date+'</td>'
+          +'<td style="color:#aac;font-size:.74rem">'+c.station+'</td>'
+          +'<td>'+badgeHTML(c.status)+'</td>'
+          +'<td style="white-space:nowrap"><button class="btn-sm btn-edit" style="margin-right:3px" onclick="openEditCase(\''+c.id+'\')">✏</button>'
+          +'<button class="btn-sm btn-delete" onclick="openDeleteCase(\''+c.id+'\')">🗑</button></td></tr>';
+      }
+      html+='</tbody></table>';
+    }
+    html+='</div></div>';
+  }
+  var el=document.getElementById('admin-cases-body');if(el)el.innerHTML=html;
+}
+function renderAdminOfficers(){
+  var q=(document.getElementById('admin-officer-search')?document.getElementById('admin-officer-search').value||'':'').toLowerCase();
+  var filtered=OFFICERS.filter(function(o){return !q||o.name.toLowerCase().indexOf(q)>-1||o.badge.toLowerCase().indexOf(q)>-1||o.rank.toLowerCase().indexOf(q)>-1||o.station.toLowerCase().indexOf(q)>-1;});
+  var html='';
+  for(var i=0;i<filtered.length;i++){var o=filtered[i];var sColor=statusColor(o.status);
+    html+='<tr>'
+      +'<td><strong style="color:#fff">'+o.name+'</strong></td>'
+      +'<td style="color:#c9a227">'+o.badge+'</td><td>'+o.rank+'</td>'
+      +'<td style="color:#aac;font-size:.74rem">'+o.station+'</td>'
+      +'<td>'+o.phone+'</td><td style="word-break:break-all">'+o.email+'</td>'
+      +'<td><span style="font-size:.68rem;padding:2px 7px;border-radius:8px;background:'+sColor+'22;color:'+sColor+';border:1px solid '+sColor+'55">'+o.status+'</span></td>'
+      +'<td style="white-space:nowrap">'
+      +'<button class="btn-sm btn-view" style="margin-right:3px" onclick="openOfficerInfo(\''+o.id+'\')">👁</button>'
+      +'<button class="btn-sm btn-edit" style="margin-right:3px" onclick="openEditOfficer(\''+o.id+'\')">✏</button>'
+      +'<button class="btn-sm btn-delete" onclick="openDeleteOfficer(\''+o.id+'\')">🗑</button>'
+      +'</td></tr>';
+  }
+  var el=document.getElementById('admin-officers-body');if(el)el.innerHTML=html||'<tr><td colspan="8" style="text-align:center;color:#aac;padding:1rem">No officers found.</td></tr>';
+}
+function renderUsers(){
+  var html='';
+  for(var i=0;i<users.length;i++){var u=users[i];
+    html+='<tr><td>'+u.name+'</td><td style="color:#c9a227">'+u.badge+'</td><td>'+u.username+'</td><td>'+u.rank+'</td><td style="color:#aac">'+u.station+'</td></tr>';
+  }
+  var el=document.getElementById('users-table-body');if(el)el.innerHTML=html;
+}
+
+// ====== STAT MODAL ======
+function openStatModal(type){
+  var title='', body='';
+  var all=allCases();
+  if(type==='total'){
+    title='📋 All Cases ('+all.length+')';
+    body=statCasesTable(all,'Total Cases — District Wide');
+  } else if(type==='solved'){
+    var s=all.filter(function(c){return c.status==='Solved';});
+    title='✅ Solved Cases ('+s.length+')';
+    body=statCasesTable(s,'All Solved Cases');
+  } else if(type==='pending'){
+    var p=all.filter(function(c){return c.status==='Pending'||c.status==='Under Investigation';});
+    title='⏳ Pending / Under Investigation ('+p.length+')';
+    body=statCasesTable(p,'Pending & Under Investigation Cases');
+  } else if(type==='offices'){
+    title='🏛️ Police Offices (5)';
+    body='<div style="display:flex;flex-direction:column;gap:.7rem">';
+    for(var i=0;i<OFFICES.length;i++){
+      var o=OFFICES[i];
+      var offCount=countBy(OFFICERS,'station',o.name);
+      var solved=countBy(o.cases,'status','Solved');
+      var pending=countBy(o.cases,'status','Pending')+countBy(o.cases,'status','Under Investigation');
+      body+='<div style="background:#0a1628;border:1px solid #1e3a5f;border-radius:8px;padding:.8rem 1rem;cursor:pointer" onclick="closeModal(\'stat-modal\');viewOffice('+o.id+')">'
+        +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:.5rem">'
+        +'<span style="font-size:1.4rem">'+o.icon+'</span>'
+        +'<div><div style="font-weight:700;color:#c9a227;font-size:.9rem">'+o.name+'</div>'
+        +'<div style="font-size:.74rem;color:#aac">'+o.area+' · Est. '+o.established+'</div></div>'
+        +'</div>'
+        +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;font-size:.75rem">'
+        +'<span style="background:#c9a22722;color:#c9a227;padding:2px 8px;border-radius:6px;border:1px solid #c9a22744">📋 '+o.cases.length+' Cases</span>'
+        +'<span style="background:#27ae6022;color:#27ae60;padding:2px 8px;border-radius:6px;border:1px solid #27ae6044">✅ '+solved+' Solved</span>'
+        +'<span style="background:#e67e2222;color:#e67e22;padding:2px 8px;border-radius:6px;border:1px solid #e67e2244">⏳ '+pending+' Pending</span>'
+        +'<span style="background:#9b59b622;color:#9b59b6;padding:2px 8px;border-radius:6px;border:1px solid #9b59b644">👮 '+offCount+' Officers</span>'
+        +'</div>'
+        +'<div style="font-size:.74rem;color:#aac;margin-top:.4rem">👮 In-charge: '+o.officer+' &nbsp;·&nbsp; 📞 '+o.phone+'</div>'
+        +'</div>';
+    }
+    body+='</div>';
+  } else if(type==='officers'){
+    title='👮 Total Officers ('+OFFICERS.length+')';
+    body='<div style="margin-bottom:.7rem;display:flex;gap:.5rem;flex-wrap:wrap" id="stat-off-filter">';
+    var stations=['All'].concat(OFFICES.map(function(o){return o.name;}));
+    for(var si=0;si<stations.length;si++){
+      var sn=stations[si];
+      body+='<button onclick="filterStatOfficers(\''+sn+'\')" style="padding:4px 12px;border-radius:14px;border:1px solid #1e3a5f;background:'+(si===0?'#c9a227':'transparent')+';color:'+(si===0?'#0a1628':'#aac')+';cursor:pointer;font-size:.75rem;font-weight:'+(si===0?'700':'400')+'" data-sf="'+sn+'">'+sn+'</button>';
+    }
+    body+='</div><div id="stat-officers-list">'+buildOfficersTable('All')+'</div>';
+  }
+  document.getElementById('stat-modal-title').textContent=title;
+  document.getElementById('stat-modal-body').innerHTML=body;
+  document.getElementById('stat-modal').classList.remove('hidden');
+}
+
+function statCasesTable(cases, label){
+  if(!cases.length) return '<p style="color:#aac;padding:.5rem">No cases found.</p>';
+  var html='<div style="margin-bottom:.6rem;font-size:.8rem;color:#aac">'+label+' — '+cases.length+' record'+(cases.length!==1?'s':'')+'</div>'
+    +'<div style="overflow-x:auto"><table class="cases-table" style="font-size:.78rem">'
+    +'<thead><tr><th>Case ID</th><th>Type</th><th>Officer</th><th>Date</th><th>Station</th><th>Status</th></tr></thead><tbody>';
+  for(var i=0;i<cases.length;i++){var c=cases[i];
+    html+='<tr>'
+      +'<td><span class="case-id-link" onclick="closeModal(\'stat-modal\');openCaseInfo(\''+c.id+'\')">'+c.id+'</span></td>'
+      +'<td>'+c.type+'</td><td>'+c.officer+'</td><td>'+c.date+'</td>'
+      +'<td style="color:#aac;font-size:.72rem">'+c.station+'</td>'
+      +'<td>'+badgeHTML(c.status)+'</td></tr>';
+  }
+  return html+'</tbody></table></div>';
+}
+
+function buildOfficersTable(stationFilter){
+  var list=stationFilter==='All'?OFFICERS:OFFICERS.filter(function(o){return o.station===stationFilter;});
+  if(!list.length) return '<p style="color:#aac;padding:.5rem">No officers found.</p>';
+  var html='<div style="overflow-x:auto"><table class="users-table" style="font-size:.76rem">'
+    +'<thead><tr><th>Name</th><th>Badge</th><th>Rank</th><th>Specialization</th><th>Phone</th><th>Station</th><th>Status</th></tr></thead><tbody>';
+  for(var i=0;i<list.length;i++){var o=list[i];var sc=statusColor(o.status);
+    html+='<tr style="cursor:pointer" onclick="closeModal(\'stat-modal\');openOfficerInfo(\''+o.id+'\')">'
+      +'<td style="color:#fff;font-weight:700">'+o.name+'</td>'
+      +'<td style="color:#c9a227">'+o.badge+'</td>'
+      +'<td>'+o.rank+'</td><td>'+o.spec+'</td><td>'+o.phone+'</td>'
+      +'<td style="color:#aac;font-size:.72rem">'+o.station+'</td>'
+      +'<td><span style="font-size:.67rem;padding:2px 7px;border-radius:8px;background:'+sc+'22;color:'+sc+';border:1px solid '+sc+'44">'+o.status+'</span></td>'
+      +'</tr>';
+  }
+  return html+'</tbody></table></div>';
+}
+
+function filterStatOfficers(sf){
+  document.getElementById('stat-officers-list').innerHTML=buildOfficersTable(sf);
+  var btns=document.querySelectorAll('#stat-off-filter button');
+  for(var i=0;i<btns.length;i++){
+    var isActive=btns[i].getAttribute('data-sf')===sf;
+    btns[i].style.background=isActive?'#c9a227':'transparent';
+    btns[i].style.color=isActive?'#0a1628':'#aac';
+    btns[i].style.fontWeight=isActive?'700':'400';
+    btns[i].style.borderColor=isActive?'#c9a227':'#1e3a5f';
+  }
+}
+
+// ====== PAGE NAV ======
+function showPage(id,navId){
+  ['dashboard','offices','officers-page','all-cases','detail-page','admin'].forEach(function(p){document.getElementById(p).classList.add('hidden');});
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.nav-links button').forEach(function(b){b.classList.remove('active');});
+  if(navId)document.getElementById(navId).classList.add('active');
+}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+window.addEventListener('click',function(e){
+  ['case-info-modal','edit-case-modal','officer-info-modal','edit-officer-modal','del-modal'].forEach(function(id){
+    var el=document.getElementById(id);if(el&&e.target===el)el.classList.add('hidden');
+  });
+});
+</script>
+</body>
+</html>
