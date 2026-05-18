@@ -1,6 +1,6 @@
 # 🚔 Bengaluru District Police Management System
 
-<img width="400" height="199" alt="Screen Recording 2026-05-15 150329" src="https://github.com/user-attachments/assets/cf256e08-8dcf-44f2-8c2a-2678493ada01" />
+<img width="1200" height="900" alt="Screen Recording 2026-05-15 150329" src="https://github.com/user-attachments/assets/cf256e08-8dcf-44f2-8c2a-2678493ada01" />
 
 
 
